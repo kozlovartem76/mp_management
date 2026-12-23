@@ -1,0 +1,24 @@
+{
+  "name": "@mp/web",
+  "type": "module",
+  "private": true,
+  "scripts": { "dev": "vite", "build": "vite build" },
+  "dependencies": {
+    "@mp/core": "workspace:*",
+    "@fontsource-variable/manrope": "^5.2.0",
+    "@heroui/react": "^3.2.7",
+    "@heroui/styles": "^3.2.7",
+    "lucide-react": "^0.563.0",
+    "motion": "^14.7.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.1.1",
+    "tailwindcss": "^4.3.3",
+    "vite": "^7.3.1"
+  }
+}

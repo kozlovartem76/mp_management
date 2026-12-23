@@ -1,0 +1,19 @@
+{
+  "name": "mp-management",
+  "private": true,
+  "packageManager": "pnpm@10.33.0",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "start": "pnpm build:web && pnpm --filter @mp/server start",
+    "dev:server": "pnpm --filter @mp/server dev",
+    "dev:web": "pnpm --filter @mp/web dev",
+    "build:web": "pnpm --filter @mp/web build",
+    "typecheck": "tsc -p apps/server --noEmit && tsc -p apps/web --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "~5.9.3",
+    "vitest": "^4.0.0"
+  }
+}
