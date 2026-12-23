@@ -10,3 +10,8 @@ coverage/
 !.env.example
 /data/
 *.sqlite*
+*.dump
+*.backup
+*.sql.gz
+*.pem
+*.key

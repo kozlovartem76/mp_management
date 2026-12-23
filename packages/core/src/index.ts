@@ -17,4 +17,17 @@ export type Department = {
 export type Workspace = {
   name: string
   departments: Department[]
+  modules: ModuleInfo[]
+}
+
+export type ModuleInfo = { id: string; department: DepartmentId; title: string }
+export type Store = { id: number; marketplace: 'wb' | 'ozon'; name: string }
+export type Product = { id: number; storeId: number; sku: string; name: string }
+export type DailyMetric = {
+  productId: number
+  day: string
+  unitsSold: number
+  revenueKopecks: number
+  adSpendKopecks: number
+  stockUnits: number
 }

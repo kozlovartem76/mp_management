@@ -1,4 +1,6 @@
-import { DatabaseSync } from 'node:sqlite'
+import { migrate, openDatabase } from './db'
+import { loadModules } from './modules'
+import { registerCatalog } from './catalog'
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
@@ -9,30 +11,26 @@ import { departmentNames, type DepartmentId, type Workspace } from '@mp/core'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
 
-export function createServer(databasePath: string) {
+export function createServer(db = openDatabase()) {
   const app = Fastify({ bodyLimit: 4096 })
-  const db = new DatabaseSync(databasePath)
-  app.addHook('onClose', async () => db.close())
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS demo_profile (
-      id INTEGER PRIMARY KEY CHECK(id = 1), name TEXT NOT NULL
-    );
-    INSERT OR IGNORE INTO demo_profile VALUES(1, 'Алексей');
-  `)
+  app.addHook('onClose', async () => db.end())
   const departments = (Object.keys(departmentNames) as DepartmentId[]).map(id => ({
     id, name: departmentNames[id],
   }))
-  function workspace(): Workspace {
-    const row = db.prepare('SELECT name FROM demo_profile WHERE id = 1').get()
-    return { name: String(row?.name), departments }
-  }
-
   app.register(cookie)
   // Demo only. A first visit opens the demo, and signing out persists per browser.
   app.register(async api => {
+    const modules = await loadModules()
+    await migrate(db, modules)
+    async function workspace(): Promise<Workspace> {
+      const { rows } = await db.query('SELECT name FROM demo_profile WHERE id = 1')
+      return { name: rows[0].name, departments,
+        modules: modules.map(({ id, title, department }) => ({ id, title, department })) }
+    }
+
     api.addHook('onRequest', async (request, reply) => {
       reply.header('Cache-Control', 'no-store')
-      if (request.method !== 'GET' && request.headers['content-type'] !== 'application/json') {
+      if (request.method !== 'GET' && request.headers['content-type']?.split(';')[0]?.trim() !== 'application/json') {
         return reply.code(415).send({ message: 'Нужен JSON' })
       }
     })
@@ -52,9 +50,18 @@ export function createServer(databasePath: string) {
       } } },
     }, async (request, reply) => {
       if (request.cookies.demo === 'out') return reply.code(401).send({ message: 'Войдите в демо' })
-      db.prepare('UPDATE demo_profile SET name = ? WHERE id = 1').run(request.body.name.trim())
+      await db.query('UPDATE demo_profile SET name = $1 WHERE id = 1', [request.body.name.trim()])
       return workspace()
     })
+    api.register(async v1 => {
+      v1.addHook('onRequest', async (request, reply) => {
+        if (request.cookies.demo === 'out') return reply.code(401).send({ message: 'Войдите в демо' })
+      })
+      registerCatalog(v1, db)
+      for (const mod of modules) {
+        v1.register(async scope => mod.register(scope, db), { prefix: '/modules/' + mod.id })
+      }
+    }, { prefix: '/v1' })
   }, { prefix: '/api' })
 
   const dist = join(root, 'apps/web/dist')

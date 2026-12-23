@@ -2,14 +2,22 @@
   "name": "mp-management",
   "private": true,
   "packageManager": "pnpm@10.33.0",
-  "engines": { "node": ">=22.13.0" },
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "scripts": {
-    "start": "pnpm build:web && pnpm --filter @mp/server start",
-    "dev:server": "pnpm --filter @mp/server dev",
+    "start": "pnpm db:up && pnpm build:web && pnpm --filter @mp/server start",
+    "dev:server": "pnpm db:up && pnpm --filter @mp/server dev",
     "dev:web": "pnpm --filter @mp/web dev",
     "build:web": "pnpm --filter @mp/web build",
     "typecheck": "tsc -p apps/server --noEmit && tsc -p apps/web --noEmit",
-    "test": "vitest run"
+    "test": "pnpm db:up && vitest run",
+    "db:up": "docker compose up -d --wait db",
+    "db:stop": "docker compose stop db",
+    "db:status": "docker compose ps db && pnpm --filter @mp/server exec tsx src/status.ts",
+    "db:migrate": "pnpm db:up && pnpm --filter @mp/server exec tsx src/migrate.ts",
+    "check": "pnpm typecheck && pnpm test && pnpm build:web",
+    "module:new": "node scripts/module-new.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",

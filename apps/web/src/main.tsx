@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, type ComponentType, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Button } from '@heroui/react'
 import { motion, MotionConfig, useReducedMotion } from 'motion/react'
@@ -7,7 +7,7 @@ import {
   LayoutGrid, LogOut, Menu, Palette, Pause, Play, Search, ShoppingBag,
   UserRound, UsersRound, Wallet, X,
 } from 'lucide-react'
-import type { Department, Workspace } from '@mp/core'
+import type { Department, ModuleInfo, Workspace } from '@mp/core'
 import { Orb, Waves } from './Atmosphere'
 import '@fontsource-variable/manrope'
 import './styles.css'
@@ -57,7 +57,25 @@ function Dialog({ title, children, close }: { title: string; children: ReactNode
   </dialog>
 }
 
-function DepartmentPage({ department }: { department: Department }) {
+const screens = new Map(
+  Object.entries(import.meta.glob<{ default: ComponentType }>('./modules/*/index.tsx'))
+    .map(([path, load]) => [path.split('/')[2], lazy(load)] as const)
+)
+
+function DepartmentPage({ department, modules, selected }: {
+  department: Department; modules: ModuleInfo[]; selected?: string
+}) {
+  const links = modules.filter(m => m.department === department.id)
+  const current = links.find(m => m.id === selected)
+  const Screen = current && screens.get(current.id)
+  if (current) return <article className="department">
+    <a className="back" href={'#' + department.id}><ArrowLeft size={17} /> {department.name}</a>
+    <h1>{current.title}</h1>
+    <Suspense fallback={<p>Загружаем модуль…</p>}>
+      {Screen ? <Screen /> : <p role="alert">Экран не найден. Пересоберите приложение.</p>}
+    </Suspense>
+  </article>
+
   const Icon = icons[department.id]
   return <article className="department">
     <a className="back" href="#"><ArrowLeft size={17} /> На главную</a>
@@ -65,7 +83,11 @@ function DepartmentPage({ department }: { department: Department }) {
       <span className="dept-icon"><Icon size={28}/></span>
       <h1>{department.name}</h1>
     </div>
-    <p>Тут будет вестись работа по {topics[department.id]}.</p>
+    {links.length ? <nav className="choices mt-6" aria-label="Инструменты отдела">
+      {links.map(m => <a key={m.id} href={'#' + department.id + '/' + m.id}>
+        {m.title}<ChevronRight className="ml-auto" size={16} />
+      </a>)}
+    </nav> : <p>Тут будет вестись работа по {topics[department.id]}.</p>}
   </article>
 }
 
@@ -79,7 +101,8 @@ function App() {
   const reduced = useReducedMotion()
   const [paused, setPaused] = useState<boolean | null>(null)
   const stopped = paused ?? !!reduced
-  const department = workspace?.departments.find(d => d.id === page)
+  const [departmentId, moduleId] = page.split('/')
+  const department = workspace?.departments.find(d => d.id === departmentId)
 
   useEffect(() => {
     request('session').then(setWorkspace).catch(() => setError('Не удалось подключиться к серверу.'))
@@ -126,7 +149,7 @@ function App() {
 
   const links = (picker: boolean) => workspace?.departments.map(d => {
     const Icon = icons[d.id]
-    return <a key={d.id} href={'#' + d.id} aria-current={page === d.id ? 'page' : undefined}
+    return <a key={d.id} href={'#' + d.id} aria-current={departmentId === d.id ? 'page' : undefined}
       onClick={() => open(null)}>
       {picker && <Icon size={20} />} {d.name}
       {picker && <ChevronRight className="ml-auto" size={16} />}
@@ -149,7 +172,7 @@ function App() {
       {error && !panel && <div role="alert" className="error">{error}
         <button onClick={() => location.reload()}>Повторить</button>
       </div>}
-      {department ? <DepartmentPage department={department} /> :
+      {department && workspace ? <DepartmentPage department={department} modules={workspace.modules} selected={moduleId} /> :
         <div className="hero">
           <Orb/>
           {workspace !== undefined && <motion.div key={workspace ? 'home' : 'login'}
