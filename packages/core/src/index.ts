@@ -5,6 +5,7 @@ export const departmentNames = {
   finance: 'Финансы',
   accounting: 'Бухгалтерия',
   'market-analytics': 'Аналитика рынка',
+  'ai-agents': 'ИИ-агенты',
 } as const
 
 export type DepartmentId = keyof typeof departmentNames

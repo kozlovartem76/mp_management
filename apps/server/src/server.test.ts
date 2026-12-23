@@ -1,13 +1,14 @@
 import { expect, test } from 'vitest'
 import { testServer } from './testing'
 
-test('all six departments return only navigation data', async () => {
+test('department navigation includes AI agents and returns only navigation data', async () => {
   const { api, close } = await testServer()
   try {
     const response = await api.inject('/api/session')
     expect(response.statusCode).toBe(200)
     const { departments } = response.json()
-    expect(departments).toHaveLength(6)
+    expect(departments).toHaveLength(7)
+    expect(departments).toContainEqual({ id: 'ai-agents', name: 'ИИ-агенты' })
     for (const dept of departments) {
       expect(dept).toEqual({ id: expect.any(String), name: expect.any(String) })
     }

@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { Button } from '@heroui/react'
 import { motion, MotionConfig, useReducedMotion } from 'motion/react'
 import {
-  ArrowLeft, ArrowRight, BookOpen, ChartNoAxesCombined, ChevronRight,
+  ArrowLeft, ArrowRight, BookOpen, Bot, ChartNoAxesCombined, ChevronRight,
   LayoutGrid, LogOut, Menu, Palette, Pause, Play, Search, ShoppingBag,
   UserRound, UsersRound, Wallet, X,
 } from 'lucide-react'
@@ -14,15 +14,16 @@ import './styles.css'
 
 const icons = {
   sales: ChartNoAxesCombined, design: Palette, procurement: ShoppingBag,
-  finance: Wallet, accounting: BookOpen, 'market-analytics': Search,
+  finance: Wallet, accounting: BookOpen, 'market-analytics': Search, 'ai-agents': Bot,
 }
-const topics = {
-  sales: 'продажам',
-  design: 'дизайну',
-  procurement: 'закупкам',
-  finance: 'финансам',
-  accounting: 'бухгалтерскому учёту',
-  'market-analytics': 'аналитике рынка',
+const descriptions = {
+  sales: 'Тут будет вестись работа по продажам.',
+  design: 'Тут будет вестись работа по дизайну.',
+  procurement: 'Тут будет вестись работа по закупкам.',
+  finance: 'Тут будет вестись работа по финансам.',
+  accounting: 'Тут будет вестись работа по бухгалтерскому учёту.',
+  'market-analytics': 'Тут будет вестись работа по аналитике рынка.',
+  'ai-agents': 'Здесь ИИ-агенты будут ежедневно проверять продажи и остатки, отсеивать повторные уведомления и сообщать команде о важных изменениях.',
 }
 
 type Panel = 'departments' | 'profile' | 'menu'
@@ -87,7 +88,7 @@ function DepartmentPage({ department, modules, selected }: {
       {links.map(m => <a key={m.id} href={'#' + department.id + '/' + m.id}>
         {m.title}<ChevronRight className="ml-auto" size={16} />
       </a>)}
-    </nav> : <p>Тут будет вестись работа по {topics[department.id]}.</p>}
+    </nav> : <p>{descriptions[department.id]}</p>}
   </article>
 }
 

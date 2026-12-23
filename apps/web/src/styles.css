@@ -183,7 +183,7 @@ form .primary { margin-top: 20px; height: 48px; }
 }
 @media (max-width: 1110px) {
   header { display: grid; height: auto; grid-template-columns: 1fr auto; padding-top: 9px; }
-  .top-depts { grid-row: 2; grid-column: 1/-1; justify-content: center; gap: 4vw; }
+  .top-depts { grid-row: 2; grid-column: 1/-1; justify-content: center; gap: 3vw; }
   .hero { padding-bottom: 20svh; }
 }
 @media (max-width: 760px) {

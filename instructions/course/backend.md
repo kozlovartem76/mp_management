@@ -35,7 +35,7 @@
 
 | Запрос | Что должно вернуться |
 | --- | --- |
-| [/api/session](http://127.0.0.1:8790/api/session) | Имя, шесть отделов и установленные модули. После выхода — `null` |
+| [/api/session](http://127.0.0.1:8790/api/session) | Имя, семь отделов и установленные модули. После выхода — `null` |
 | [/api/v1/stores](http://127.0.0.1:8790/api/v1/stores) | Магазины № 1 (WB) и № 2 (Ozon) |
 | [/api/v1/stores/1/products](http://127.0.0.1:8790/api/v1/stores/1/products) | Товары с ID 1 и 2 |
 | [/api/v1/stores/1/daily](http://127.0.0.1:8790/api/v1/stores/1/daily) | 14 записей, по две на день |
