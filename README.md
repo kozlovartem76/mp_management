@@ -39,6 +39,13 @@
 
 ## Инструкции
 
+### [Подключение сервисов к Codex](instructions/services/)
+
+В каждой инструкции есть ручные шаги и готовые промпты для Codex.
+
+- [SellerAlert](instructions/services/selleralert.md) — подключить магазин через MCP, войти через браузер и сверить сводку за вчера.
+- [JustGenIt](instructions/services/justgenit.md) — получить API-ключ, настроить отдельный профиль Codex CLI и проверить расход на тестовом запросе.
+
 ### [Подключение GitHub](instructions/github/)
 
 Настройте Git и SSH, чтобы публиковать свои проекты и давать команде доступ к совместной разработке.
