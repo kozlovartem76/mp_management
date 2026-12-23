@@ -32,3 +32,11 @@ export type DailyMetric = {
   adSpendKopecks: number
   stockUnits: number
 }
+
+export const providers = ['wb', 'justgenit'] as const
+export type Provider = (typeof providers)[number]
+export type IntegrationStatus = {
+  provider: Provider
+  checkedAt: string
+  issue: string | null
+}

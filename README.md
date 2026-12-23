@@ -85,7 +85,9 @@ pnpm start
 
 [Курс — от установки инструментов до защиты](instructions/course/)
 
-### [Подключение сервисов к Codex](instructions/services/)
+### [Подключение сервисов к приложению и Codex](instructions/services/)
+
+В запущенном приложении откройте [Профиль → Интеграции](http://127.0.0.1:8790/#profile/integrations). Здесь можно проверить и сохранить ключи Wildberries и JustGenIt, а также скопировать промпт для подключения SellerAlert к Codex. [Пошаговая инструкция](instructions/services/integrations.md).
 
 В каждой инструкции есть ручные шаги и готовые промпты для Codex.
 

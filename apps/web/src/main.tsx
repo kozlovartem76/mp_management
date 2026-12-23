@@ -4,13 +4,14 @@ import { Button } from '@heroui/react'
 import { motion, MotionConfig, useReducedMotion } from 'motion/react'
 import {
   ArrowLeft, ArrowRight, BookOpen, Bot, ChartNoAxesCombined, ChevronRight,
-  LayoutGrid, LogOut, Menu, Palette, Pause, Play, Search, ShoppingBag,
+  LayoutGrid, LogOut, Menu, Palette, Pause, Play, Plug, Search, ShoppingBag,
   UserRound, UsersRound, Wallet, X,
 } from 'lucide-react'
 import type { Department, ModuleInfo, Workspace } from '@mp/core'
 import { Orb, Waves } from './Atmosphere'
 import '@fontsource-variable/manrope'
 import './styles.css'
+import { Integrations } from './Integrations'
 
 const icons = {
   sales: ChartNoAxesCombined, design: Palette, procurement: ShoppingBag,
@@ -102,6 +103,7 @@ function App() {
   const reduced = useReducedMotion()
   const [paused, setPaused] = useState<boolean | null>(null)
   const stopped = paused ?? !!reduced
+  const integrations = !!workspace && page === 'profile/integrations'
   const [departmentId, moduleId] = page.split('/')
   const department = workspace?.departments.find(d => d.id === departmentId)
 
@@ -112,8 +114,8 @@ function App() {
     return () => window.removeEventListener('hashchange', change)
   }, [])
   useEffect(() => {
-    document.title = (department ? department.name + ' · ' : '') + 'MP Management'
-  }, [department])
+    document.title = (integrations ? 'Интеграции · ' : department ? department.name + ' · ' : '') + 'MP Management'
+  }, [department, integrations])
 
   const open = (next: Panel | null) => {
     setError('')
@@ -169,11 +171,12 @@ function App() {
       </>}
     </header>
     <main>
-      <Waves paused={stopped || !!department || !!panel} />
+      <Waves paused={stopped || !!department || integrations || !!panel} />
       {error && !panel && <div role="alert" className="error">{error}
         <button onClick={() => location.reload()}>Повторить</button>
       </div>}
-      {department && workspace ? <DepartmentPage department={department} modules={workspace.modules} selected={moduleId} /> :
+      {integrations ? <Integrations profile={() => open('profile')} /> :
+        department && workspace ? <DepartmentPage department={department} modules={workspace.modules} selected={moduleId} /> :
         <div className="hero">
           <Orb/>
           {workspace !== undefined && <motion.div key={workspace ? 'home' : 'login'}
@@ -194,7 +197,7 @@ function App() {
             </>}
           </motion.div>}
         </div>}
-      {!department && <button className="animation-btn" aria-label={stopped ? 'Включить анимацию' : 'Приостановить анимацию'}
+      {!department && !integrations && <button className="animation-btn" aria-label={stopped ? 'Включить анимацию' : 'Приостановить анимацию'}
         title={stopped ? 'Включить анимацию' : 'Приостановить анимацию'} onClick={() => setPaused(!stopped)}>
         {stopped ? <Play size={16}/> : <Pause size={16}/>}
       </button>}
@@ -206,6 +209,9 @@ function App() {
           <div className="identity"><span className="avatar"><UserRound/></span>
             <div><strong>{workspace.name}</strong><p>Демо-профиль</p></div>
           </div>
+          <a className="profile-integrations" href="#profile/integrations" onClick={() => open(null)}>
+            <Plug size={20}/> Интеграции <ChevronRight className="ml-auto" size={18}/>
+          </a>
           <label htmlFor="name">Имя</label>
           <input id="name" value={name} onChange={e => setName(e.target.value)} required maxLength={40} autoComplete="off"/>
           {error && <p role="alert">{error}</p>}

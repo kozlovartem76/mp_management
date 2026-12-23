@@ -1,5 +1,6 @@
 import { migrate, openDatabase } from './db'
 import { loadModules } from './modules'
+import { registerIntegrations, type IntegrationOptions } from './integrations'
 import { registerCatalog } from './catalog'
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -11,7 +12,7 @@ import { departmentNames, type DepartmentId, type Workspace } from '@mp/core'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
 
-export function createServer(db = openDatabase()) {
+export function createServer(db = openDatabase(), integrations: IntegrationOptions = {}) {
   const app = Fastify({ bodyLimit: 4096 })
   app.addHook('onClose', async () => db.end())
   const departments = (Object.keys(departmentNames) as DepartmentId[]).map(id => ({
@@ -57,6 +58,7 @@ export function createServer(db = openDatabase()) {
       v1.addHook('onRequest', async (request, reply) => {
         if (request.cookies.demo === 'out') return reply.code(401).send({ message: 'Войдите в демо' })
       })
+      v1.register(async scope => registerIntegrations(scope, db, integrations), { prefix: '/integrations' })
       registerCatalog(v1, db)
       for (const mod of modules) {
         v1.register(async scope => mod.register(scope, db), { prefix: '/modules/' + mod.id })
