@@ -39,7 +39,7 @@ pnpm start
 ### Разработка
 
 - `apps/web` — React, TypeScript, Vite, Tailwind CSS, HeroUI и Motion.
-- `apps/server` — Node.js, TypeScript, Fastify и встроенный SQLite. При запуске сервер берёт вопросы и идеи инструментов из `departments/*/README.md`.
+- `apps/server` — Node.js, TypeScript, Fastify и встроенный SQLite.
 - `packages/core` — общие типы и названия отделов.
 
 Для разработки запустите `pnpm dev:server` и `pnpm dev:web` в двух терминалах и откройте [интерфейс с автоматическим обновлением](http://127.0.0.1:5174/). Если уже работает `pnpm start`, предварительно остановите его. Для проверки проекта выполните `pnpm typecheck` и `pnpm test`.

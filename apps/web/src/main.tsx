@@ -16,6 +16,15 @@ const icons = {
   sales: ChartNoAxesCombined, design: Palette, procurement: ShoppingBag,
   finance: Wallet, accounting: BookOpen, 'market-analytics': Search,
 }
+const topics = {
+  sales: 'продажам',
+  design: 'дизайну',
+  procurement: 'закупкам',
+  finance: 'финансам',
+  accounting: 'бухгалтерскому учёту',
+  'market-analytics': 'аналитике рынка',
+}
+
 type Panel = 'departments' | 'profile' | 'menu'
 type Update = 'login' | 'logout' | 'profile'
 
@@ -56,14 +65,7 @@ function DepartmentPage({ department }: { department: Department }) {
       <span className="dept-icon"><Icon size={28}/></span>
       <h1>{department.name}</h1>
     </div>
-    <p>{department.question}</p>
-    <h2>Планируемые инструменты</h2>
-    <div className="grid gap-4 sm:grid-cols-2">
-      {department.ideas.map(idea => <section key={idea.name}>
-        <h3>{idea.name}</h3>
-        <p>{idea.description}</p>
-      </section>)}
-    </div>
+    <p>Тут будет вестись работа по {topics[department.id]}.</p>
   </article>
 }
 

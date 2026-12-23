@@ -12,8 +12,6 @@ export type DepartmentId = keyof typeof departmentNames
 export type Department = {
   id: DepartmentId
   name: string
-  question: string
-  ideas: { name: string; description: string }[]
 }
 
 export type Workspace = {

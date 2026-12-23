@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { createServer } from './server'
 
-test('all six departments have a question and two tool ideas', async () => {
+test('all six departments return only navigation data', async () => {
   const api = createServer(':memory:')
   try {
     const response = await api.inject('/api/session')
@@ -9,8 +9,7 @@ test('all six departments have a question and two tool ideas', async () => {
     const { departments } = response.json()
     expect(departments).toHaveLength(6)
     for (const dept of departments) {
-      expect(dept.question).toMatch(/\?$/)
-      expect(dept.ideas.length).toBeGreaterThanOrEqual(2)
+      expect(dept).toEqual({ id: expect.any(String), name: expect.any(String) })
     }
   } finally { await api.close() }
 })

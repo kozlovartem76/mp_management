@@ -1,23 +1,13 @@
 import { DatabaseSync } from 'node:sqlite'
-import { readFileSync, existsSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import Fastify from 'fastify'
 import cookie from '@fastify/cookie'
 import serveStatic from '@fastify/static'
-import { departmentNames, type Department, type DepartmentId, type Workspace } from '@mp/core'
+import { departmentNames, type DepartmentId, type Workspace } from '@mp/core'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
-
-// Department content lives in the same Markdown files students edit on GitHub.
-function readDepartment(id: DepartmentId): Department {
-  const page = readFileSync(join(root, 'departments', id, 'README.md'), 'utf8')
-  const question = page.match(/^\*\*(.+\?)\*\*\s*$/m)?.[1] ?? ''
-  const section = page.split('## Идеи для инструментов')[1]?.split('## ')[0] ?? ''
-  const ideas = Array.from(section.matchAll(/^\*\*(.+?)\.\*\* (.+)$/gm),
-    ([, name, description]) => ({ name: name!, description: description!.trim() }))
-  return { id, name: departmentNames[id], question, ideas }
-}
 
 export function createServer(databasePath: string) {
   const app = Fastify({ bodyLimit: 4096 })
@@ -29,7 +19,9 @@ export function createServer(databasePath: string) {
     );
     INSERT OR IGNORE INTO demo_profile VALUES(1, 'Алексей');
   `)
-  const departments = (Object.keys(departmentNames) as DepartmentId[]).map(readDepartment)
+  const departments = (Object.keys(departmentNames) as DepartmentId[]).map(id => ({
+    id, name: departmentNames[id],
+  }))
   function workspace(): Workspace {
     const row = db.prepare('SELECT name FROM demo_profile WHERE id = 1').get()
     return { name: String(row?.name), departments }
